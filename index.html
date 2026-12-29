@@ -25,6 +25,34 @@ body.legacy-active .top,body.legacy-active .bottom{display:none!important}
 .legacy-social{display:none!important}
 @media(max-width:640px){.legacy-home{margin-top:-14px;padding:16px 16px 20px}.legacy-center{padding:10px 0}.legacy-wordmark{font-size:clamp(36px,10vw,62px)}.legacy-ball{width:48px;height:56px;border-width:3px;font-size:27px}.legacy-sub{font-size:8px;letter-spacing:2px;margin:12px 0 30px}.legacy-buttons{gap:12px}.legacy-btn{min-height:66px;padding:7px 10px;gap:8px;font-size:clamp(11px,3vw,16px);border-width:1.5px}.legacy-btn i{flex-basis:44px;width:44px;height:44px;font-size:21px}.legacy-btn span{padding-right:4px}.legacy-wide{width:58%}.legacy-tools{gap:15px}.tool{font-size:26px}.tool.heart{font-size:31px}.legacy-social{font-size:22px}}
 @media(max-width:380px){.legacy-buttons{grid-template-columns:1fr}.legacy-wide{grid-column:auto;width:100%}.legacy-btn{min-height:58px}.legacy-btn i{width:40px;height:40px;flex-basis:40px}}
+
+/* Горизонтальный режим игры */
+@media (orientation:landscape) and (max-height:600px){
+ html,body{width:100%;height:100%;min-height:100%;overflow-x:hidden}
+ .app{max-width:none;width:100%;padding:10px 24px 18px}
+ .legacy-home{width:100vw;min-height:100svh;height:100svh;margin-top:-10px;padding:12px 5vw;}
+ .legacy-center{width:min(1200px,100%);padding:4px 0;}
+ .legacy-wordmark{font-size:clamp(42px,8vh,76px)}
+ .legacy-ball{width:clamp(48px,8vh,70px);height:clamp(52px,9vh,78px);font-size:clamp(28px,5vh,42px)}
+ .legacy-sub{margin:8px 0 16px;font-size:9px}
+ .legacy-buttons{grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+ .legacy-btn,.legacy-wide{grid-column:auto;width:100%;min-height:clamp(54px,12vh,76px);padding:7px 10px;gap:7px;border-radius:22px;font-size:clamp(11px,1.5vw,17px)}
+ .legacy-btn i{width:36px;height:36px;flex-basis:36px;font-size:18px}
+ .legacy-btn span{padding:0}
+ .legacy-top{min-height:34px}
+ .legacy-tools{gap:16px}
+ .tool{font-size:24px}
+}
+@media (orientation:portrait) and (max-width:900px){
+ #rotatePrompt{display:flex}
+ body{overflow:hidden}
+}
+#rotatePrompt{display:none;position:fixed;inset:0;z-index:9999;background:linear-gradient(145deg,#102b40,#193d48 60%,#244b3b);color:#f7fafc;align-items:center;justify-content:center;text-align:center;padding:28px}
+#rotatePrompt .rotate-card{max-width:320px}
+#rotatePrompt .rotate-icon{font-size:64px;display:block;margin-bottom:18px;animation:rotatePhone 2s ease-in-out infinite alternate}
+#rotatePrompt strong{font-size:22px;letter-spacing:1px}
+#rotatePrompt p{color:#d1e0e5;font-size:14px}
+@keyframes rotatePhone{from{transform:rotate(0)}to{transform:rotate(90deg)}}
 </style>
 </head>
 <body><main class="app">
@@ -42,7 +70,7 @@ body.legacy-active .top,body.legacy-active .bottom{display:none!important}
 <section id="settings" class="screen"><button class="btn ghost back" onclick="show('home')">← Назад</button><div class="eyebrow">ПЕРСОНАЛИЗАЦИЯ</div><h1>Настройки.</h1><div class="card"><div class="field"><label>Имя профиля</label><input id="settingsName" placeholder="Игрок"></div><button class="btn primary" style="margin-top:14px" onclick="saveSettings()">Сохранить настройки</button><div class="divider"></div><button class="btn ghost" style="margin-top:12px" onclick="resetGame()">Сбросить карьеру на этом устройстве</button></div></section>
 <section id="about" class="screen"><button class="btn ghost back" onclick="show('home')">← Назад</button><div class="eyebrow">ABOUT THE PROJECT</div><h1>Игра создаётся.</h1><div class="card"><h2>Football Career</h2><p class="muted">Фанатский футбольный симулятор карьеры игрока и тренера. Проект развивается поэтапно.</p><div class="feed"><div>✓ Главный экран и адаптация под телефон</div><div>✓ Создание игрока и тренера</div><div>✓ Локальное сохранение карьеры</div><div>✓ Матчевый центр с ходом игры и тактическими установками</div><div>◷ Следующий этап: полноценное 3D-поле и управление игроком</div><div>◷ Далее: лиги, трансферы, интервью и развитие игроков</div></div></div></section>
 </main>
-<nav class="bottom"><button class="active" onclick="show('home',this)"><span>⌂</span>Главная</button><button onclick="show('career',this)"><span>▤</span>Карьера</button><button onclick="playMatch()"><span>⚽</span>Матч</button><button onclick="show('about',this)"><span>◈</span>О проекте</button></nav><div class="toast" id="toast"></div>
+<div id="rotatePrompt"><div class="rotate-card"><span class="rotate-icon">📱</span><strong>ПОВЕРНИТЕ ТЕЛЕФОН</strong><p>FOOTBALL LEGACY лучше играть в горизонтальном режиме.</p></div></div><nav class="bottom"><button class="active" onclick="show('home',this)"><span>⌂</span>Главная</button><button onclick="show('career',this)"><span>▤</span>Карьера</button><button onclick="playMatch()"><span>⚽</span>Матч</button><button onclick="show('about',this)"><span>◈</span>О проекте</button></nav><div class="toast" id="toast"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const KEY='footballCareerSave_v1';let game=null,selectedClub='';
