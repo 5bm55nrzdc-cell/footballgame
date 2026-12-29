@@ -61,7 +61,7 @@ function advanceMatch(){if(!match||match.finished)return;if(match.minute===45){d
 function finishMatch(){match.finished=true;game.matches++;let won=match.gf>match.ga,draw=match.gf===match.ga;if(game.role==='Тренер'){if(won){game.wins=(game.wins||0)+1;game.rating=Math.min(99,game.rating+1)}else if(!draw)game.rating=Math.max(40,game.rating-1)}else{let goals=Math.min(match.gf,2);game.goals=(game.goals||0)+goals;if(goals)game.rating=Math.min(99,game.rating+(won?1:0))}let note=won?'Победа! Отличный результат для команды.':draw?'Ничья. Команда набирает одно очко.':'Поражение. Есть над чем работать.';game.events.push('Матч: '+game.club+' '+match.gf+':'+match.ga+' '+match.opponent+' — '+note);persist(true);addMatchEvent(90,'Финальный свисток. '+note);document.getElementById('matchScore').textContent=match.gf+' : '+match.ga;document.getElementById('matchMinute').textContent='90′ • FULL TIME';document.getElementById('matchState').textContent=note;document.getElementById('matchAction').textContent='Вернуться к карьере';document.getElementById('matchAction').onclick=()=>{document.getElementById('matchAction').onclick=advanceMatch;show('career')};toast('Матч завершён • '+match.gf+':'+match.ga)}
 
 
-let threeScene=null,threeRenderer=null,threeCamera=null,threeBall=null,threePlayers=[],threeMode=0,activePlayer=null,draggingPlayer=false,moveKeys={},keepers=[];
+let threeScene=null,threeRenderer=null,threeCamera=null,threeBall=null,threePlayers=[],threeMode=0,activePlayer=null,activeRing=null,draggingPlayer=false,moveKeys={},keepers=[];
 function init3D(){
  const host=document.getElementById('threeStage');if(!host||!window.THREE)return;
  if(threeRenderer){threeRenderer.setSize(host.clientWidth,host.clientHeight);return}
@@ -79,7 +79,7 @@ function init3D(){
  function player(x,z,color){let group=new T.Group();let shirt=new T.Mesh(new T.CylinderGeometry(.34,.42,.95,8),new T.MeshStandardMaterial({color}));shirt.position.y=.85;group.add(shirt);let head=new T.Mesh(new T.SphereGeometry(.25,10,8),new T.MeshStandardMaterial({color:0xe3b995}));head.position.y=1.52;group.add(head);group.position.set(x,0,z);threeScene.add(group);threePlayers.push(group)}
  for(let i=0;i<5;i++){player(-8+i*2.7,i%2?-4:4,0x9fe34a);player(8-i*2.7,i%2?-4:4,0xe65b5b)}player(-2,0,0x9fe34a);activePlayer=threePlayers[10];
  function keeper(x,color){let k=new T.Group();let body=new T.Mesh(new T.CylinderGeometry(.4,.48,1.05,8),new T.MeshStandardMaterial({color}));body.position.y=.9;k.add(body);let head=new T.Mesh(new T.SphereGeometry(.25,10,8),new T.MeshStandardMaterial({color:0xe3b995}));head.position.y=1.58;k.add(head);k.position.set(x,0,0);threeScene.add(k);keepers.push(k)}
- keeper(-15.7,0xf2c94c);keeper(15.7,0x62b8ff);let ring=new T.Mesh(new T.TorusGeometry(.62,.045,8,32),new T.MeshBasicMaterial({color:0xc5ff58}));ring.rotation.x=Math.PI/2;ring.position.y=.08;activePlayer.add(ring);
+ keeper(-15.7,0xf2c94c);keeper(15.7,0x62b8ff);let ring=new T.Mesh(new T.TorusGeometry(.62,.045,8,32),new T.MeshBasicMaterial({color:0xc5ff58}));ring.rotation.x=Math.PI/2;ring.position.y=.08;activePlayer.add(ring);activeRing=ring;
  threeBall=new T.Mesh(new T.SphereGeometry(.28,16,12),new T.MeshStandardMaterial({color:0xffffff}));threeBall.position.set(0,.35,0);threeScene.add(threeBall);
  document.getElementById('threeStatus').textContent='СТАДИОН ГОТОВ';
  function resize(){let w=host.clientWidth,h=host.clientHeight;threeCamera.aspect=w/h;threeCamera.updateProjectionMatrix();threeRenderer.setSize(w,h)}
@@ -100,21 +100,37 @@ function init3D(){
 function threeAction(kind){
  if(!threeBall||!activePlayer){toast('3D-сцена ещё загружается');return}
  if(!match||match.finished){toast('Сначала начни матч');return}
- let T=window.THREE,near=activePlayer.position.distanceTo(threeBall.position);
- if(near>2.6){toast('Подойди ближе к мячу');return}
- let target=kind==='shot'?new T.Vector3(17,.35,(Math.random()-.5)*5):new T.Vector3(Math.min(14,activePlayer.position.x+5),.35,activePlayer.position.z+(Math.random()-.5)*5);
- let start=threeBall.position.clone();start.y=.35;let t0=performance.now(),duration=kind==='shot'?700:420;
- if(kind==='pass')addMatchEvent(match.minute||1,'Твой футболист отдал передачу партнёру.');
- else addMatchEvent(match.minute||1,'Удар! Вратарь соперника готовится к сейву.');
- document.getElementById('threeStatus').textContent=kind==='shot'?'УДАР ПО ВОРОТАМ':'ПЕРЕДАЧА';
- function move(now){let p=Math.min(1,(now-t0)/duration);threeBall.position.lerpVectors(start,target,p);threeBall.position.y=.35+Math.sin(p*Math.PI)*(kind==='shot'?2.8:1.0);if(p<1){requestAnimationFrame(move);return}
- threeBall.position.y=.35;
- if(kind==='shot'){
-  let keeper=keepers[1],saved=Math.abs(keeper.position.z-target.z)<1.55&&Math.random()<.78;
-  if(saved){addMatchEvent(match.minute||1,'Вратарь соперника! Отличный сейв после твоего удара.');document.getElementById('threeStatus').textContent='СЕЙВ ВРАТАРЯ';toast('Вратарь отразил удар!')}
-  else{match.gf++;document.getElementById('matchScore').textContent=match.gf+' : '+match.ga;addMatchEvent(match.minute||1,'ГОООЛ! Твой удар оказался точным!','goal');document.getElementById('threeStatus').textContent='ГООООЛ!';toast('ГОЛ! Отличный удар!');game.events.push('Гол в игровом моменте против '+match.opponent);persist(true)}
-  threeBall.position.set(0,.35,0);
- }else{threeBall.position.set(target.x,.35,target.z);setTimeout(()=>{if(threeBall)threeBall.position.set(activePlayer.position.x,.35,activePlayer.position.z)},650)}
+ let T=window.THREE;
+ if(activePlayer.position.distanceTo(threeBall.position)>2.6){toast('Подойди ближе к мячу');return}
+ let receiver=null,target;
+ if(kind==='pass'){
+  let mates=threePlayers.filter((p,i)=>i!==10&&i%2===0);
+  mates.sort((a,b)=>a.position.distanceTo(activePlayer.position)-b.position.distanceTo(activePlayer.position));
+  receiver=mates[0];
+  if(!receiver){toast('Нет партнёра для передачи');return}
+  target=receiver.position.clone();target.x=Math.min(14,target.x+0.4);target.y=.35;
+ }else target=new T.Vector3(17,.35,(Math.random()-.5)*5);
+ let start=threeBall.position.clone();start.y=.35;let t0=performance.now(),duration=kind==='shot'?700:480;
+ addMatchEvent(match.minute||1,kind==='shot'?'Удар по воротам!':'Точная передача партнёру.');
+ document.getElementById('threeStatus').textContent=kind==='shot'?'УДАР ПО ВОРОТАМ':'ПАС В ПУТИ';
+ function move(now){
+  let p=Math.min(1,(now-t0)/duration);
+  threeBall.position.lerpVectors(start,target,p);
+  threeBall.position.y=.35+Math.sin(p*Math.PI)*(kind==='shot'?2.8:1.0);
+  if(p<1){requestAnimationFrame(move);return}
+  threeBall.position.y=.35;
+  if(kind==='shot'){
+   let keeper=keepers[1],saved=Math.abs(keeper.position.z-target.z)<1.55&&Math.random()<.78;
+   if(saved){addMatchEvent(match.minute||1,'Вратарь соперника спас команду!');document.getElementById('threeStatus').textContent='СЕЙВ ВРАТАРЯ';toast('Вратарь отразил удар!')}
+   else{match.gf++;document.getElementById('matchScore').textContent=match.gf+' : '+match.ga;addMatchEvent(match.minute||1,'ГОООЛ! Точный удар!','goal');document.getElementById('threeStatus').textContent='ГООООЛ!';toast('ГОЛ! Отличный удар!');game.events.push('Гол в игровом моменте против '+match.opponent);persist(true)}
+   threeBall.position.set(0,.35,0);
+  }else{
+   activePlayer=receiver;
+   if(activeRing){activeRing.parent.remove(activeRing);activePlayer.add(activeRing)}
+   threeBall.position.set(activePlayer.position.x,.35,activePlayer.position.z);
+   document.getElementById('threeStatus').textContent='ПАРТНЁР ПРИНЯЛ МЯЧ';
+   toast('Передача прошла! Теперь управляй партнёром.')
+  }
  }
  requestAnimationFrame(move)
 }
