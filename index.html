@@ -102,7 +102,13 @@ const clubs={
 'Нидерланды':{'Первый дивизион':['Ajax','PSV','Feyenoord','AZ Alkmaar','Twente'],'Второй дивизион':['ADO Den Haag','Willem II','Roda JC']}
 };
 function show(id,el){document.body.classList.toggle('legacy-active',id==='home');const nav=document.querySelector('nav.bottom');if(nav)nav.style.display=id==='home'?'none':'';document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.bottom button').forEach(x=>x.classList.remove('active'));if(el)el.classList.add('active');if(id==='career')renderCareer();window.scrollTo(0,0)}
-function loadCareer(){if(game){renderCareer();show('career');toast('Карьера загружена')}else{toast('Сохранение не найдено — начни новую карьеру')}}\nfunction showVIP(){toast('VIP-раздел появится в будущих обновлениях')}\nfunction showSupport(){toast('Спасибо за поддержку FOOTBALL LEGACY!')}\nfunction loadCareer(){if(game){renderCareer();show('career');toast('Карьера загружена')}else{toast('Сохранение не найдено — начни новую карьеру')}}\nfunction showVIP(){toast('VIP-раздел появится в будущих обновлениях')}\nfunction showSupport(){toast('Спасибо за поддержку FOOTBALL LEGACY!')}\nfunction toast(t){let x=document.getElementById('toast');x.textContent=t;x.style.display='block';setTimeout(()=>x.style.display='none',2300)}
+function loadCareer(){if(game){renderCareer();show('career');toast('Карьера загружена')}else{toast('Сохранение не найдено — начни новую карьеру')}}
+function showVIP(){toast('VIP-раздел появится в будущих обновлениях')}
+function showSupport(){toast('Спасибо за поддержку FOOTBALL LEGACY!')}
+function loadCareer(){if(game){renderCareer();show('career');toast('Карьера загружена')}else{toast('Сохранение не найдено — начни новую карьеру')}}
+function showVIP(){toast('VIP-раздел появится в будущих обновлениях')}
+function showSupport(){toast('Спасибо за поддержку FOOTBALL LEGACY!')}
+function toast(t){let x=document.getElementById('toast');x.textContent=t;x.style.display='block';setTimeout(()=>x.style.display='none',2300)}
 function updateSubs(){let p=document.getElementById('pPosition').value,opts=p==='Нападающий'?['ЦН','ЛВ','ПВ']:p==='Полузащитник'?['ЦП','ЛП','ПП']:['ЦЗ','ЛЗ','ПЗ'];document.getElementById('pSub').innerHTML=opts.map(x=>'<option>'+x+'</option>').join('')}
 function loadClubs(){let c=document.getElementById('mCountry').value,d=document.getElementById('mDivision').value;let a=(clubs[c]&&clubs[c][d])||[];selectedClub=a[0]||'';document.getElementById('clubs').innerHTML=a.map((x,i)=>'<button class="club '+(!i?'selected':'')+'" onclick="chooseClub(this,'+JSON.stringify(x).replace(/"/g,'&quot;')+')">'+x+'</button>').join('')}
 function chooseClub(el,name){selectedClub=name;document.querySelectorAll('.club').forEach(x=>x.classList.remove('selected'));el.classList.add('selected')}
